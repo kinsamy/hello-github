@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Hello GitHub · Full-stack Demo</title>
+  <style>
+    :root { color-scheme: light; }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; min-height: 100vh;
+      display: flex; align-items: center; justify-content: center;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: #1a1a2e;
+    }
+    .card {
+      background: #fff; border-radius: 16px; padding: 40px;
+      width: min(420px, 90vw); box-shadow: 0 20px 60px rgba(0,0,0,.2);
+    }
+    h1 { margin: 0 0 4px; font-size: 24px; }
+    .subtitle { margin: 0 0 24px; color: #6b7280; font-size: 14px; }
+    label { display: block; font-size: 13px; font-weight: 600; margin-bottom: 8px; }
+    .row { display: flex; gap: 8px; }
+    input {
+      flex: 1; padding: 12px 14px; font-size: 15px;
+      border: 1px solid #d1d5db; border-radius: 8px; outline: none;
+    }
+    input:focus { border-color: #667eea; }
+    button {
+      padding: 12px 20px; font-size: 15px; font-weight: 600;
+      color: #fff; background: #667eea; border: none; border-radius: 8px;
+      cursor: pointer; transition: background .15s;
+    }
+    button:hover { background: #5568d3; }
+    button:disabled { opacity: .6; cursor: not-allowed; }
+    .result {
+      margin-top: 20px; padding: 16px; border-radius: 8px;
+      background: #f3f4f6; font-size: 16px; min-height: 24px;
+    }
+    .status { margin-top: 16px; font-size: 12px; color: #9ca3af; }
+    .status.ok { color: #059669; }
+    code { background: #eef2ff; padding: 1px 5px; border-radius: 4px; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h1>👋 Hello GitHub</h1>
+    <p class="subtitle">FastAPI + vanilla JS full-stack demo</p>
+
+    <label for="name">Your name</label>
+    <div class="row">
+      <input id="name" value="World" placeholder="Enter a name" autocomplete="off">
+      <button id="greetBtn">Greet</button>
+    </div>
+
+    <div class="result" id="result">Type a name and click <b>Greet</b>.</div>
+    <div class="status" id="status">Checking API health…</div>
+  </div>
+
+  <script>
+    const resultEl = document.getElementById('result');
+    const statusEl = document.getElementById('status');
+    const nameEl = document.getElementById('name');
+    const btn = document.getElementById('greetBtn');
+
+    async function checkHealth() {
+      try {
+        const r = await fetch('/api/health');
+        const d = await r.json();
+        statusEl.textContent = `● API online · status=${d.status} · v${d.version}`;
+        statusEl.classList.add('ok');
+      } catch (e) {
+        statusEl.textContent = '● API unreachable';
+      }
+    }
+
+    async function greet() {
+      const name = nameEl.value.trim();
+      if (!name) { resultEl.textContent = 'Please enter a name.'; return; }
+      btn.disabled = true;
+      try {
+        const r = await fetch(`/api/greet?name=${encodeURIComponent(name)}`);
+        const d = await r.json();
+        resultEl.textContent = r.ok ? d.message : (`Error: ${d.detail}`);
+      } catch (e) {
+        resultEl.textContent = `Request failed: ${e.message}`;
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    btn.addEventListener('click', greet);
+    nameEl.addEventListener('keydown', e => { if (e.key === 'Enter') greet(); });
+    checkHealth();
+  </script>
+</body>
+</html>
